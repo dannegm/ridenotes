@@ -4,12 +4,12 @@ import { CarFront, Gauge, Repeat, Star } from 'lucide-react';
 import { DriverAvatar } from '@/components/drivers/driver-avatar';
 import { PlatformBadge } from '@/components/drivers/platform-badge';
 import { Button } from '@/ui/button';
+import { Collapse } from '@/ui/collapse';
 import { Drawer, DrawerContent, DrawerDescription, DrawerFooter, DrawerHeader, DrawerTitle } from '@/ui/drawer';
 import { Skeleton } from '@/ui/skeleton';
 import { StarDisplay } from '@/ui/star-rating';
 import { driverQuery } from '@/queries/drivers';
 import { formatDate, formatRating, formatTimes, getCarLabel, hasEvaluations } from '@/helpers/drivers';
-import { match } from '@/helpers/utils';
 
 const Stat = ({ icon, label, children }) => (
     <div className='flex flex-col gap-1 rounded-xl bg-muted/60 p-3'>
@@ -64,12 +64,7 @@ const Sightings = ({ sightings }) => (
     </Section>
 );
 
-const DetailLoading = () => (
-    <div className='flex flex-col gap-3'>
-        <Skeleton className='h-16 rounded-xl' />
-        <Skeleton className='h-24 rounded-xl' />
-    </div>
-);
+const DetailLoading = () => <Skeleton className='h-12 rounded-xl' />;
 
 const DetailError = ({ error }) => (
     <p className='rounded-xl bg-destructive/10 p-3 text-sm text-destructive'>{error.message}</p>
@@ -124,11 +119,16 @@ export const DriverDrawer = ({ driverId, summary, onClose, onRate }) => {
                             </Stat>
                         </div>
                     )}
-                    {match({ isPending, error })
-                        .when(({ error }) => !!error, () => <DetailError error={error} />)
-                        .when(({ isPending }) => isPending, () => <DetailLoading />)
-                        .otherwise(() => <DriverDetail profile={data} />)
-                        .run()}
+                    {error ? (
+                        <DetailError error={error} />
+                    ) : (
+                        <div>
+                            <Collapse open={isPending}>
+                                <DetailLoading />
+                            </Collapse>
+                            <Collapse open={!isPending}>{data && <DriverDetail profile={data} />}</Collapse>
+                        </div>
+                    )}
                 </div>
                 <DrawerFooter>
                     <Button className='h-12 gap-2 text-base [&_svg]:size-5' onClick={() => onRate(id)}>
