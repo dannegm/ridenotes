@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 
-const EXCLUDE = [/^sw\.js$/, /\.map$/, /(^|\/)\.DS_Store$/, /^splash\//];
+const EXCLUDE = [/^sw\.js$/, /^version\.json$/, /\.map$/, /(^|\/)\.DS_Store$/, /^splash\//];
 
 const listFiles = dir =>
     readdirSync(dir, { withFileTypes: true }).flatMap(entry =>

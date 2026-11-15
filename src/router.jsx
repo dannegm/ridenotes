@@ -2,6 +2,7 @@ import { createRootRoute, createRoute, createRouter, Outlet } from '@tanstack/re
 import { Providers } from '@/providers/providers';
 import { AppShell } from '@/components/layout/app-shell';
 import { HomePage } from '@/pages/home';
+import { SettingsPage } from '@/pages/settings';
 import { NotFoundPage } from '@/pages/not-found';
 
 const rootRoute = createRootRoute({
@@ -17,6 +18,8 @@ const shellRoute = createRoute({ getParentRoute: () => rootRoute, id: 'shell', c
 
 const homeRoute = createRoute({ getParentRoute: () => shellRoute, path: '/', component: HomePage });
 
-const routeTree = rootRoute.addChildren([shellRoute.addChildren([homeRoute])]);
+const settingsRoute = createRoute({ getParentRoute: () => shellRoute, path: '/settings', component: SettingsPage });
+
+const routeTree = rootRoute.addChildren([shellRoute.addChildren([homeRoute, settingsRoute])]);
 
 export const router = createRouter({ routeTree });

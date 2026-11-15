@@ -15,6 +15,8 @@ RideNotes — app cliente (PWA) del módulo `ridenotes` del backend `endpoints` 
 - **Auth**: el backend exige el header `x-dnn-apikey` (`APP_SECRET`). La clave viene de `VITE_API_KEY` (`helpers/api.js`): en local en `.env`, en Vercel como variable de entorno del proyecto. Al ser `VITE_*` queda dentro del bundle público (riesgo aceptado, igual que el RLS abierto del módulo); hay que redeployar al cambiarla.
 - Offline: la lista se guarda en localStorage (`cache`, clave `drivers`) y se usa como `initialData` (stale → refetch). `AppShell` muestra la píldora "Sin conexión".
 
+- Ajustes (`/settings`, `pages/settings.jsx`, ícono de engrane en el header junto al botón de actualizar la lista): sección Aplicación (`components/settings/app-section.jsx`) con versión, compilación (commit corto), fecha, estado de actualización y el botón "Forzar actualización" (`forceRefresh` de `helpers/pwa.js`: desregistra service workers, borra cachés y recarga; no borra datos). Cuando hay una versión nueva el botón pasa a "Actualizar ahora".
+
 Commands: `pnpm dev`, `pnpm build`, `pnpm preview`, `pnpm format`.
 
 ## Stack
@@ -60,8 +62,13 @@ Mismo que filapp/pinia (de ahí se portaron `ui/drawer.jsx`, PWA/SW, providers, 
 - Service worker: `public/sw.js` + `scripts/vite-precache.js` (plugin de `vite.config.js`) lo rellenan al compilar con todos los archivos de `dist` y un hash como versión. Solo se registra en producción: probar offline con `pnpm build && pnpm preview`. La versión nueva se aplica sola al volver a enfocar la app (`helpers/pwa.js`).
 - Las llamadas a la API son cross-origin, así que el SW no las intercepta (solo mismo origen).
 
+## App version and update check
+
+Mismo mecanismo que pinia. `scripts/app-metadata.js` arma una vez por corrida de `vite` `{ name, version, commit, shortCommit, branch, environment, builtAt }` (commit de `VERCEL_GIT_COMMIT_SHA`, o `git rev-parse HEAD`, o `'unknown'`); `appMetadataPlugin` lo emite como `dist/version.json` (y lo sirve en `pnpm dev`) y `vite.config.js` mete `__APP_VERSION__`, `__APP_COMMIT__` y `__APP_BUILT_AT__` en el bundle (`src/constants/app-meta.js`, chequeo cada 15 s). `useAppUpdate` (`hooks/use-app-update.js`) consulta `/version.json` (`helpers/app-version.js`, `no-store` + `?t=`) al montar, cada intervalo y al volver a enfocar la app; `hasNewVersion` compara **commits** (un `'unknown'` en cualquiera de los dos lados nunca avisa, así que sin repo git o en local no molesta). `AppUpdateBubble` (`components/app/`, montada en `AppShell`) muestra una burbuja abajo a la izquierda que se expande 3 s con "Nueva actualización"; al tocarla corre `forceRefresh`. `vercel.json` sirve `/version.json` y `/sw.js` con `max-age=0, must-revalidate`; el service worker **no** intercepta `/version.json` ni lo precachea (si no, nunca se vería una versión nueva).
+
 ## Development process
 
 - One feature at a time: implement, stop, wait for the owner to test manually. No automated tests; all verification is manual.
 - After each unit of work, summarize what changed and what to test, then stop.
+- **Bump `version` in `package.json` on every change** (same turn as the change, no need to ask): patch by default (`0.2.0` → `0.2.1`), minor only for a clearly new feature. El número viaja en `/version.json` y se ve en Ajustes; el resumen de cada cambio dice la versión nueva.
 - Never run `git add`, `git commit`, or push — the owner handles git.

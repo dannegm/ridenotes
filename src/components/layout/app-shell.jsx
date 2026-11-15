@@ -1,6 +1,7 @@
 import { Link, Outlet } from '@tanstack/react-router';
 import { useIsFetching, useQueryClient } from '@tanstack/react-query';
-import { Car, RefreshCw } from 'lucide-react';
+import { Car, RefreshCw, Settings } from 'lucide-react';
+import { AppUpdateBubble } from '@/components/app/app-update-bubble';
 import { Button } from '@/ui/button';
 import { useOnlineStatus } from '@/hooks/use-online-status';
 import { cn } from '@/helpers/utils';
@@ -27,16 +28,25 @@ const Header = () => {
                         </span>
                     </Link>
                 </h1>
-                <Button
-                    variant='ghost'
-                    size='icon'
-                    aria-label='Actualizar'
-                    disabled={isFetching}
-                    className='size-11 rounded-full [&>svg]:size-5'
-                    onClick={() => queryClient.invalidateQueries({ queryKey: ['drivers'] })}
-                >
-                    <RefreshCw className={cn({ 'animate-spin': isFetching })} />
-                </Button>
+                <div className='flex items-center'>
+                    <Button
+                        variant='ghost'
+                        size='icon'
+                        aria-label='Actualizar lista'
+                        disabled={isFetching}
+                        className='size-11 rounded-full [&>svg]:size-5'
+                        onClick={() => queryClient.invalidateQueries({ queryKey: ['drivers'] })}
+                    >
+                        <RefreshCw className={cn({ 'animate-spin': isFetching })} />
+                    </Button>
+                    <Link
+                        to='/settings'
+                        aria-label='Ajustes'
+                        className='flex-center size-11 rounded-full text-foreground/70 transition-colors active:bg-muted data-[status=active]:text-primary [&>svg]:size-5'
+                    >
+                        <Settings />
+                    </Link>
+                </div>
             </div>
         </header>
     );
@@ -60,6 +70,7 @@ export const AppShell = () => {
                 <Outlet />
             </main>
             {!isOnline && <OfflinePill />}
+            <AppUpdateBubble />
             <div className='pointer-events-none fixed bottom-2 left-1/2 z-200 hidden h-1.75 w-33.5 -translate-x-1/2 rounded-full bg-foreground opacity-50 iphone-pwa:block' />
         </div>
     );
