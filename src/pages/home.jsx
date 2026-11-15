@@ -3,7 +3,9 @@ import { useInfiniteQuery } from '@tanstack/react-query';
 import { parseAsString, useQueryStates } from 'nuqs';
 import { DriverDrawer } from '@/components/drivers/driver-drawer';
 import { DriverList } from '@/components/drivers/driver-list';
+import { PullIndicator } from '@/components/drivers/pull-indicator';
 import { RateDrawer } from '@/components/drivers/rate-drawer';
+import { usePullToRefresh } from '@/hooks/use-pull-to-refresh';
 import { cacheDrivers, driversQuery } from '@/queries/drivers';
 
 export const HomePage = () => {
@@ -12,6 +14,7 @@ export const HomePage = () => {
         { history: 'push' },
     );
     const query = useInfiniteQuery(driversQuery());
+    const { pull, isRefreshing } = usePullToRefresh(query.refetch, !driver && !rate);
 
     useEffect(() => {
         if (query.data) cacheDrivers(query.data);
@@ -22,6 +25,7 @@ export const HomePage = () => {
 
     return (
         <div className='flex flex-1 flex-col px-4 pt-3 pb-[calc(2rem+env(safe-area-inset-bottom))]'>
+            <PullIndicator pull={pull} isRefreshing={isRefreshing} />
             <DriverList
                 drivers={drivers}
                 isPending={query.isPending}
