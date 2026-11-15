@@ -114,7 +114,7 @@ export const DriverDrawer = ({ driverId, summary, onClose, onRate }) => {
                 <div className='flex min-h-0 flex-col gap-5 overflow-y-auto px-4 pb-2'>
                     {driver && (
                         <div className='grid grid-cols-3 gap-2'>
-                            <Stat icon={<Star />} label='Mi calificación'>
+                            <Stat icon={<Star />} label='Score'>
                                 {hasEvaluations(driver) ? formatRating(driver.internal_rating) : '—'}
                             </Stat>
                             <Stat icon={<Gauge />} label='En la app'>
