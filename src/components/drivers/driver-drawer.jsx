@@ -1,6 +1,7 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { CarFront, Gauge, Repeat, Star } from 'lucide-react';
+import { CarFront, Gauge, ImageOff, Repeat, Star, Trash2 } from 'lucide-react';
+import { DeleteDrawer } from '@/components/drivers/delete-drawer';
 import { DriverAvatar } from '@/components/drivers/driver-avatar';
 import { PlatformBadge } from '@/components/drivers/platform-badge';
 import { Button } from '@/ui/button';
@@ -28,7 +29,7 @@ const Section = ({ title, children }) => (
     </section>
 );
 
-const Evaluations = ({ evaluations }) => (
+const Evaluations = ({ evaluations, onDelete }) => (
     <Section title={`Mis evaluaciones (${evaluations.length})`}>
         {evaluations.length ? (
             <ul className='flex flex-col gap-2'>
@@ -36,7 +37,17 @@ const Evaluations = ({ evaluations }) => (
                     <li key={evaluation.id} className='flex flex-col gap-1 rounded-xl border border-border p-3'>
                         <div className='flex items-center justify-between'>
                             <StarDisplay value={evaluation.stars} />
-                            <span className='text-xs text-muted-foreground'>{formatDate(evaluation.created_at)}</span>
+                            <div className='flex items-center gap-1'>
+                                <span className='text-xs text-muted-foreground'>{formatDate(evaluation.created_at)}</span>
+                                <button
+                                    type='button'
+                                    aria-label='Eliminar evaluación'
+                                    onClick={() => onDelete({ kind: 'evaluation', id: evaluation.id })}
+                                    className='flex-center -my-2 -mr-2 size-10 rounded-full text-muted-foreground transition-colors active:bg-destructive/10 active:text-destructive [&>svg]:size-4'
+                                >
+                                    <Trash2 />
+                                </button>
+                            </div>
                         </div>
                         {evaluation.comment && <p className='text-sm'>{evaluation.comment}</p>}
                     </li>
@@ -48,7 +59,7 @@ const Evaluations = ({ evaluations }) => (
     </Section>
 );
 
-const Sightings = ({ sightings }) => (
+const Sightings = ({ sightings, onDelete }) => (
     <Section title={`Avistamientos (${sightings.length})`}>
         <ul className='flex flex-col gap-2'>
             {sightings.map(sighting => (
@@ -58,6 +69,14 @@ const Sightings = ({ sightings }) => (
                         {sighting.rating == null ? 'Sin calificación' : `${formatRating(sighting.rating)} en la app`}
                     </span>
                     <span className='ml-auto text-xs text-muted-foreground'>{formatDate(sighting.created_at)}</span>
+                    <button
+                        type='button'
+                        aria-label='Eliminar avistamiento'
+                        onClick={() => onDelete({ kind: 'sighting', id: sighting.id })}
+                        className='flex-center -my-2 -mr-2 size-10 shrink-0 rounded-full text-muted-foreground transition-colors active:bg-destructive/10 active:text-destructive [&>svg]:size-4'
+                    >
+                        <Trash2 />
+                    </button>
                 </li>
             ))}
         </ul>
@@ -70,10 +89,37 @@ const DetailError = ({ error }) => (
     <p className='rounded-xl bg-destructive/10 p-3 text-sm text-destructive'>{error.message}</p>
 );
 
-const DriverDetail = ({ profile }) => (
+const ManageRow = ({ icon, onClick, children }) => (
+    <button
+        type='button'
+        onClick={onClick}
+        className='flex h-12 w-full items-center gap-3 px-3 text-left text-sm font-medium text-destructive transition-colors active:bg-destructive/10 [&>svg]:size-4.5'
+    >
+        {icon}
+        {children}
+    </button>
+);
+
+const Manage = ({ driver, onDelete }) => (
+    <Section title='Administrar'>
+        <div className='divide-y divide-border overflow-hidden rounded-xl border border-border'>
+            {driver.avatar_url && (
+                <ManageRow icon={<ImageOff />} onClick={() => onDelete({ kind: 'avatar' })}>
+                    Quitar avatar
+                </ManageRow>
+            )}
+            <ManageRow icon={<Trash2 />} onClick={() => onDelete({ kind: 'driver' })}>
+                Eliminar conductor
+            </ManageRow>
+        </div>
+    </Section>
+);
+
+const DriverDetail = ({ profile, onDelete }) => (
     <div className='flex flex-col gap-5'>
-        <Evaluations evaluations={profile.evaluations} />
-        {profile.sightings.length > 0 && <Sightings sightings={profile.sightings} />}
+        <Evaluations evaluations={profile.evaluations} onDelete={onDelete} />
+        {profile.sightings.length > 0 && <Sightings sightings={profile.sightings} onDelete={onDelete} />}
+        <Manage driver={profile.driver} onDelete={onDelete} />
     </div>
 );
 
@@ -82,11 +128,14 @@ export const DriverDrawer = ({ driverId, summary, onClose, onRate }) => {
     if (driverId) $lastId.current = driverId;
     const id = driverId ?? $lastId.current;
 
+    const [deleteTarget, setDeleteTarget] = useState(null);
+
     const { data, error, isPending } = useQuery(driverQuery(id, { enabled: !!id }));
     const driver = data?.driver ?? summary;
     const car = driver && getCarLabel(driver);
 
     return (
+        <>
         <Drawer open={!!driverId} onOpenChange={open => !open && onClose()}>
             <DrawerContent initialFocus={false}>
                 {driver && (
@@ -126,7 +175,7 @@ export const DriverDrawer = ({ driverId, summary, onClose, onRate }) => {
                             <Collapse open={isPending}>
                                 <DetailLoading />
                             </Collapse>
-                            <Collapse open={!isPending}>{data && <DriverDetail profile={data} />}</Collapse>
+                            <Collapse open={!isPending}>{data && <DriverDetail profile={data} onDelete={setDeleteTarget} />}</Collapse>
                         </div>
                     )}
                 </div>
@@ -138,5 +187,12 @@ export const DriverDrawer = ({ driverId, summary, onClose, onRate }) => {
                 </DrawerFooter>
             </DrawerContent>
         </Drawer>
+        <DeleteDrawer
+            target={deleteTarget}
+            driver={data?.driver}
+            onClose={() => setDeleteTarget(null)}
+            onDriverDeleted={onClose}
+        />
+        </>
     );
 };

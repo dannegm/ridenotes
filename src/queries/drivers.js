@@ -28,3 +28,8 @@ export const evaluateMutation = (opts = {}) => ({
         request(`/drivers/${id}/evaluations`, { method: 'POST', body: { stars, comment } }),
     ...opts,
 });
+
+export const deleteMutation = (opts = {}) => ({
+    mutationFn: path => request(path, { method: 'DELETE' }),
+    ...opts,
+});
