@@ -11,11 +11,9 @@ const clamp = value => Math.min(MAX, Math.max(MIN, value));
 const getFill = (value, star) => Math.min(1, Math.max(0, Math.round((value - (star - 1)) / STEP) * STEP));
 
 const StarShape = ({ fill, className }) => (
-    <span className={cn('relative inline-flex shrink-0 [&_svg]:size-full', className)}>
+    <span className={cn('relative inline-flex shrink-0 [&_svg]:size-full', className)} style={{ '--fill': `${fill * 100}%` }}>
         <Star className='text-muted-foreground/30' />
-        <span className='absolute inset-y-0 left-0 w-(--fill) overflow-hidden' style={{ '--fill': `${fill * 100}%` }}>
-            <Star className='fill-amber-400 text-amber-400 [&]:max-w-none' style={{ width: '100%' }} />
-        </span>
+        <Star className='absolute inset-0 fill-amber-400 text-amber-400 [clip-path:inset(0_calc(100%-var(--fill))_0_0)]' />
     </span>
 );
 

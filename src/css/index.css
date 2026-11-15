@@ -16,6 +16,8 @@
 @theme inline {
     --font-heading: var(--font-sans);
     --font-sans: 'Montserrat Variable', sans-serif;
+    --animate-swap-2: swap-2 6s ease-in-out infinite;
+    --animate-swap-3: swap-3 9s ease-in-out infinite;
     --color-ring: var(--ring);
     --color-input: var(--input);
     --color-border: var(--border);
@@ -63,6 +65,40 @@
     --input: #d6d8f7;
     --ring: #6366f1;
     --radius: 0.75rem;
+}
+
+@keyframes swap-2 {
+    0% {
+        opacity: 0;
+        transform: translateY(0.4rem);
+    }
+    6%,
+    44% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+    50%,
+    100% {
+        opacity: 0;
+        transform: translateY(-0.4rem);
+    }
+}
+
+@keyframes swap-3 {
+    0% {
+        opacity: 0;
+        transform: translateY(0.4rem);
+    }
+    4%,
+    29% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+    33%,
+    100% {
+        opacity: 0;
+        transform: translateY(-0.4rem);
+    }
 }
 
 @layer base {

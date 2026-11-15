@@ -2,10 +2,30 @@ import { Repeat, Star } from 'lucide-react';
 import { DriverAvatar } from '@/components/drivers/driver-avatar';
 import { DriverRatings } from '@/components/drivers/driver-ratings';
 import { PlatformBadge } from '@/components/drivers/platform-badge';
+import { AlternatingLine } from '@/ui/alternating-line';
 import { formatRelative, formatTimes, getCarLabel, hasComment } from '@/helpers/drivers';
+
+const SeenLine = ({ driver }) => (
+    <span className='flex items-center gap-1.5 text-xs text-muted-foreground [&>svg]:size-3.5'>
+        <Repeat />
+        {driver.sightings_count != null && (
+            <>
+                <span className='font-semibold text-foreground/80'>{formatTimes(driver.sightings_count)}</span>·
+            </>
+        )}
+        {formatRelative(driver.last_seen_at)}
+    </span>
+);
+
+const Comment = ({ text }) => <span className='truncate text-xs text-muted-foreground italic'>“{text}”</span>;
 
 export const DriverCard = ({ driver, onOpen, onRate }) => {
     const car = getCarLabel(driver);
+    const lines = [
+        <DriverRatings key='ratings' driver={driver} />,
+        ...(hasComment(driver.last_evaluation) ? [<Comment key='comment' text={driver.last_evaluation} />] : []),
+        <SeenLine key='seen' driver={driver} />,
+    ];
 
     return (
         <li className='relative'>
@@ -24,24 +44,7 @@ export const DriverCard = ({ driver, onOpen, onRate }) => {
                         <span className='font-medium text-foreground/80'>{driver.plates}</span>
                         {car && ` · ${car}`}
                     </span>
-                    <DriverRatings driver={driver} />
-                    {hasComment(driver.last_evaluation) && (
-                        <span className='line-clamp-1 text-xs text-muted-foreground italic'>
-                            “{driver.last_evaluation}”
-                        </span>
-                    )}
-                    <span className='flex items-center gap-1 text-[0.7rem] text-muted-foreground/80 [&>svg]:size-3'>
-                        <Repeat />
-                        {driver.sightings_count != null && (
-                            <>
-                                <span className='font-semibold text-foreground/70'>
-                                    {formatTimes(driver.sightings_count)}
-                                </span>
-                                ·
-                            </>
-                        )}
-                        {formatRelative(driver.last_seen_at)}
-                    </span>
+                    <AlternatingLine items={lines} />
                 </div>
             </button>
             <button
