@@ -68,7 +68,6 @@ const DetailLoading = () => (
     <div className='flex flex-col gap-3'>
         <Skeleton className='h-16 rounded-xl' />
         <Skeleton className='h-24 rounded-xl' />
-        <Skeleton className='h-24 rounded-xl' />
     </div>
 );
 
