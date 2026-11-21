@@ -67,7 +67,7 @@
 }
 
 @utility pb-safe {
-    padding-bottom: env(safe-area-inset-bottom);
+    padding-bottom: var(--safe-bottom);
 }
 
 @utility pt-safe {
@@ -81,4 +81,12 @@
     transition:
         scale 90ms ease-out,
         translate 90ms ease-out;
+}
+
+:root {
+    --safe-bottom: env(safe-area-inset-bottom);
+}
+
+:root[data-typing='true'] {
+    --safe-bottom: 0px;
 }

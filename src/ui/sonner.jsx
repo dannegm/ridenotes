@@ -1,7 +1,7 @@
 import { CircleCheck, Info, LoaderCircle, OctagonX, TriangleAlert } from 'lucide-react';
 import { Toaster as Sonner } from 'sonner';
 
-const TOAST_OFFSET = 'calc(1rem + env(safe-area-inset-bottom))';
+const TOAST_OFFSET = 'calc(1rem + var(--safe-bottom))';
 
 const ICONS = {
     success: <CircleCheck />,

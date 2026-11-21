@@ -84,7 +84,7 @@ export const RateDrawer = ({ driverId, summary: currentSummary, onClose }) => {
                         className='min-h-24 resize-none rounded-2xl bg-muted/30 p-4'
                     />
                 </div>
-                <DrawerFooter className='px-4 pt-0 pb-[calc(1rem+env(safe-area-inset-bottom))]'>
+                <DrawerFooter className='px-4 pt-0 pb-[calc(1rem+var(--safe-bottom))]'>
                     <Button
                         className='h-12 gap-2 rounded-2xl text-base [&_svg]:size-5'
                         disabled={stars === 0 || isPending}

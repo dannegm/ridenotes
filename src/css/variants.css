@@ -20,6 +20,8 @@
 
 @custom-variant iphone-pwa (&:where([data-iphone-pwa='true'], [data-iphone-pwa='true'] *));
 
+@custom-variant typing (&:where([data-typing='true'] *));
+
 @custom-variant mobile (&:where([data-device='mobile'], [data-device='mobile'] *));
 @custom-variant tablet (&:where([data-device='tablet'], [data-device='tablet'] *));
 @custom-variant desktop (&:where([data-device='desktop'], [data-device='desktop'] *));

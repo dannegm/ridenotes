@@ -53,7 +53,7 @@ const Header = () => {
 };
 
 const OfflinePill = () => (
-    <div className='pointer-events-none fixed inset-x-0 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-20 flex justify-center'>
+    <div className='pointer-events-none fixed inset-x-0 bottom-[calc(1rem+var(--safe-bottom))] z-20 flex justify-center'>
         <span className='rounded-full bg-foreground px-3 py-1 text-xs font-medium text-background shadow-md shadow-black/20'>
             Sin conexión · mostrando datos guardados
         </span>
@@ -71,7 +71,7 @@ export const AppShell = () => {
             </main>
             {!isOnline && <OfflinePill />}
             <AppUpdateBubble />
-            <div className='pointer-events-none fixed bottom-2 left-1/2 z-200 hidden h-1.75 w-33.5 -translate-x-1/2 rounded-full bg-foreground opacity-50 iphone-pwa:block' />
+            <div className='pointer-events-none fixed bottom-2 left-1/2 z-200 hidden h-1.75 w-33.5 -translate-x-1/2 rounded-full bg-foreground opacity-50 iphone-pwa:block typing:hidden' />
         </div>
     );
 };

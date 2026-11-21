@@ -24,7 +24,7 @@ export const HomePage = () => {
     const findDriver = id => drivers.find(item => item.id === id);
 
     return (
-        <div className='flex flex-1 flex-col px-4 pt-3 pb-[calc(2rem+env(safe-area-inset-bottom))]'>
+        <div className='flex flex-1 flex-col px-4 pt-3 pb-[calc(2rem+var(--safe-bottom))]'>
             <PullIndicator pull={pull} isRefreshing={isRefreshing} />
             <DriverList
                 drivers={drivers}

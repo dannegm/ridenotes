@@ -12,7 +12,7 @@ export const ConfirmDrawer = ({ open, onOpenChange, title, description, confirmL
                 <DrawerTitle className='text-lg font-semibold'>{title}</DrawerTitle>
                 <DrawerDescription>{description}</DrawerDescription>
             </DrawerHeader>
-            <DrawerFooter className='px-4 pt-0 pb-[calc(1rem+env(safe-area-inset-bottom))]'>
+            <DrawerFooter className='px-4 pt-0 pb-[calc(1rem+var(--safe-bottom))]'>
                 <Button
                     className='h-12 gap-2 rounded-2xl bg-destructive text-base text-white hover:bg-destructive/90 [&_svg]:size-5'
                     disabled={isPending}

@@ -37,7 +37,7 @@ export const AppUpdateBubble = () => {
             disabled={refreshing}
             aria-label='Nueva actualización disponible, toca para actualizar'
             onClick={handleClick}
-            className='animate-in fade-in-0 slide-in-from-left-full fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] left-[max(1rem,calc(50vw-15rem))] z-130 flex h-11 items-center overflow-hidden rounded-full bg-primary text-sm font-semibold text-primary-foreground shadow-lg shadow-black/30 duration-500'
+            className='animate-in fade-in-0 slide-in-from-left-full fixed bottom-[calc(1rem+var(--safe-bottom))] left-[max(1rem,calc(50vw-15rem))] z-130 flex h-11 items-center overflow-hidden rounded-full bg-primary text-sm font-semibold text-primary-foreground shadow-lg shadow-black/30 duration-500'
         >
             <span className='flex-center size-11 shrink-0 [&>svg]:size-5'>
                 {refreshing ? <LoaderCircle className='animate-spin' /> : <Info />}
