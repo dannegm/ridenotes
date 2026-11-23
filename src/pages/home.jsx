@@ -4,6 +4,7 @@ import { parseAsString, useQueryStates } from 'nuqs';
 import { DriverDrawer } from '@/components/drivers/driver-drawer';
 import { DriverList } from '@/components/drivers/driver-list';
 import { PullIndicator } from '@/components/drivers/pull-indicator';
+import { StatsSummary } from '@/components/drivers/stats-summary';
 import { RateDrawer } from '@/components/drivers/rate-drawer';
 import { usePullToRefresh } from '@/hooks/use-pull-to-refresh';
 import { cacheDrivers, driversQuery } from '@/queries/drivers';
@@ -26,6 +27,7 @@ export const HomePage = () => {
     return (
         <div className='flex flex-1 flex-col px-4 pt-3 pb-[calc(2rem+var(--safe-bottom))]'>
             <PullIndicator pull={pull} isRefreshing={isRefreshing} />
+            <StatsSummary />
             <DriverList
                 drivers={drivers}
                 isPending={query.isPending}

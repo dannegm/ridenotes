@@ -3,7 +3,7 @@ import { DriverAvatar } from '@/components/drivers/driver-avatar';
 import { DriverRatings } from '@/components/drivers/driver-ratings';
 import { PlatformBadge } from '@/components/drivers/platform-badge';
 import { AlternatingLine } from '@/ui/alternating-line';
-import { formatRelative, formatTimes, getCarLabel, hasComment } from '@/helpers/drivers';
+import { formatRelative, formatTimes, getCarLabel, hasComment, hasEvaluations } from '@/helpers/drivers';
 
 const SeenLine = ({ driver }) => (
     <span className='flex items-center gap-1.5 text-xs text-muted-foreground [&>svg]:size-3.5'>
@@ -54,6 +54,9 @@ export const DriverCard = ({ driver, onOpen, onRate }) => {
                 className='flex-center absolute top-1/2 right-3 size-11 -translate-y-1/2 rounded-full bg-primary/10 text-primary transition-transform active:scale-90 [&>svg]:size-5'
             >
                 <Star />
+                {!hasEvaluations(driver) && (
+                    <span className='absolute top-0.5 right-0.5 size-3 rounded-full bg-red-500 ring-2 ring-card' />
+                )}
             </button>
         </li>
     );

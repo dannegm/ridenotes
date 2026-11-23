@@ -17,6 +17,12 @@ export const driversQuery = (opts = {}) => ({
 
 export const cacheDrivers = data => cache.set(DRIVERS_CACHE_KEY, data);
 
+export const statsQuery = (opts = {}) => ({
+    queryKey: ['drivers', 'stats'],
+    queryFn: () => request('/stats'),
+    ...opts,
+});
+
 export const driverQuery = (id, opts = {}) => ({
     queryKey: ['drivers', id],
     queryFn: () => request(`/drivers/${id}`),
