@@ -1,6 +1,6 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { LoaderCircle, Send } from 'lucide-react';
+import { LoaderCircle, Send, Shuffle, SquarePen, Star } from 'lucide-react';
 import { toast } from 'sonner';
 import { DriverAvatar } from '@/components/drivers/driver-avatar';
 import { Button } from '@/ui/button';
@@ -8,7 +8,7 @@ import { Drawer, DrawerContent, DrawerDescription, DrawerFooter, DrawerHeader, D
 import { StarRating } from '@/ui/star-rating';
 import { Textarea } from '@/ui/textarea';
 import { evaluateMutation } from '@/queries/drivers';
-import { MAX_COMMENT_LENGTH, STAR_LABELS } from '@/constants/drivers';
+import { MAX_COMMENT_LENGTH, QUICK_REVIEWS, STAR_LABELS } from '@/constants/drivers';
 import { getCarLabel } from '@/helpers/drivers';
 import { cn } from '@/helpers/utils';
 
@@ -18,6 +18,37 @@ const RatingPanel = ({ stars, onChange }) => (
         <p className={cn('h-5 text-sm font-medium text-muted-foreground', { 'text-primary': stars > 0 })}>
             {stars > 0 ? `${stars.toFixed(1)} · ${STAR_LABELS[Math.ceil(stars) - 1]}` : 'Selecciona calificación'}
         </p>
+    </div>
+);
+
+const shuffleReviews = () => [...QUICK_REVIEWS].sort(() => Math.random() - 0.5);
+
+const QuickReviews = ({ reviews, onPick, onShuffle }) => (
+    <div className='flex items-start gap-2'>
+        <div className='flex max-h-[4.75rem] min-w-0 flex-1 flex-wrap gap-2 overflow-hidden'>
+            {reviews.map(review => (
+                <button
+                    key={review.text}
+                    type='button'
+                    onMouseDown={event => event.preventDefault()}
+                    onClick={() => onPick(review)}
+                    className='flex h-9 items-center gap-1 rounded-full border border-border bg-card px-3 text-sm whitespace-nowrap transition-colors active:bg-muted [&>svg]:size-3.5 [&>svg]:fill-amber-400 [&>svg]:text-amber-400'
+                >
+                    {review.stars}
+                    <Star />
+                    {review.text}
+                </button>
+            ))}
+        </div>
+        <button
+            type='button'
+            aria-label='Otras sugerencias'
+            onMouseDown={event => event.preventDefault()}
+            onClick={onShuffle}
+            className='flex-center size-9 shrink-0 rounded-full bg-primary/10 text-primary transition-transform active:scale-90 [&>svg]:size-4'
+        >
+            <Shuffle />
+        </button>
     </div>
 );
 
@@ -32,6 +63,17 @@ export const RateDrawer = ({ driverId, summary: currentSummary, onClose }) => {
 
     const [stars, setStars] = useState(0);
     const [comment, setComment] = useState('');
+    const [isEditing, setIsEditing] = useState(false);
+    const [reviews, setReviews] = useState(shuffleReviews);
+    const [focusTick, setFocusTick] = useState(0);
+    const $note = useRef(null);
+
+    useEffect(() => {
+        const node = $note.current;
+        if (!focusTick || !node) return;
+        node.focus();
+        node.setSelectionRange(node.value.length, node.value.length);
+    }, [focusTick]);
 
     const { mutate, isPending } = useMutation(
         evaluateMutation({
@@ -52,6 +94,16 @@ export const RateDrawer = ({ driverId, summary: currentSummary, onClose }) => {
         if (open) return;
         setStars(0);
         setComment('');
+        setIsEditing(false);
+        setReviews(shuffleReviews());
+    };
+
+    const handlePick = review => {
+        setStars(review.stars);
+        setComment(review.text);
+        setIsEditing(true);
+        setFocusTick(tick => tick + 1);
+        setReviews(shuffleReviews());
     };
 
     const car = summary && getCarLabel(summary);
@@ -75,13 +127,34 @@ export const RateDrawer = ({ driverId, summary: currentSummary, onClose }) => {
                 </DrawerHeader>
                 <div className='flex min-h-0 flex-col gap-3 overflow-y-auto px-4 pb-4'>
                     <RatingPanel stars={stars} onChange={setStars} />
-                    <Textarea
-                        value={comment}
-                        onChange={event => setComment(event.target.value)}
-                        maxLength={MAX_COMMENT_LENGTH}
-                        placeholder='Nota'
-                        aria-label='Nota'
-                        className='min-h-24 resize-none rounded-2xl bg-muted/30 p-4'
+                    {isEditing ? (
+                        <Textarea
+                            ref={$note}
+                            autoFocus
+                            value={comment}
+                            onChange={event => setComment(event.target.value)}
+                            onBlur={() => !comment.trim() && setIsEditing(false)}
+                            maxLength={MAX_COMMENT_LENGTH}
+                            placeholder='Nota'
+                            aria-label='Nota'
+                            className='min-h-24 resize-none rounded-2xl bg-muted/30 p-4'
+                        />
+                    ) : (
+                        <button
+                            type='button'
+                            onClick={() => setIsEditing(true)}
+                            className='flex h-12 w-full items-center gap-2 rounded-2xl bg-muted/30 px-4 text-left text-base text-muted-foreground transition-colors active:bg-muted [&>svg]:size-5 [&>svg]:shrink-0'
+                        >
+                            <SquarePen />
+                            <span className={cn('truncate', { 'text-foreground': comment })}>
+                                {comment || 'Agregar nota'}
+                            </span>
+                        </button>
+                    )}
+                    <QuickReviews
+                        reviews={reviews}
+                        onPick={handlePick}
+                        onShuffle={() => setReviews(shuffleReviews())}
                     />
                 </div>
                 <DrawerFooter className='px-4 pt-0 pb-[calc(1rem+var(--safe-bottom))]'>

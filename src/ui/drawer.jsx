@@ -16,7 +16,28 @@ const DrawerCloseContext = React.createContext(() => {});
 // Dialog.Root already gives us for free (focus trap, escape-to-close, body
 // scroll lock) stays free; the only genuinely custom part below is the
 // bottom-sheet presentation and the handle's drag-to-dismiss gesture.
+const SCROLL_SETTLE_MS = 500;
+
+// The page behind a modal is locked, so any scroll while it is open (or while it animates out)
+// is a side effect of the lock/unlock or focus handling: pin the window to where it was.
+const usePinPageScroll = open => {
+    React.useLayoutEffect(() => {
+        if (!open) return undefined;
+        const y = window.scrollY;
+        const pin = () => {
+            if (window.scrollY !== y) window.scrollTo(0, y);
+        };
+        window.addEventListener('scroll', pin);
+        requestAnimationFrame(pin);
+        return () => {
+            requestAnimationFrame(pin);
+            setTimeout(() => window.removeEventListener('scroll', pin), SCROLL_SETTLE_MS);
+        };
+    }, [open]);
+};
+
 function Drawer({ onOpenChange, ...props }) {
+    usePinPageScroll(!!props.open);
     return (
         <DrawerCloseContext.Provider value={() => onOpenChange?.(false)}>
             <DialogPrimitive.Root data-slot='drawer' onOpenChange={onOpenChange} {...props} />
