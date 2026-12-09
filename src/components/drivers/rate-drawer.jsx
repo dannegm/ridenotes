@@ -8,36 +8,38 @@ import { Drawer, DrawerContent, DrawerDescription, DrawerFooter, DrawerHeader, D
 import { StarRating } from '@/ui/star-rating';
 import { Textarea } from '@/ui/textarea';
 import { evaluateMutation } from '@/queries/drivers';
-import { MAX_COMMENT_LENGTH, QUICK_REVIEWS, STAR_LABELS } from '@/constants/drivers';
+import { MAX_COMMENT_LENGTH, QUICK_EXTRAS, QUICK_FEATURED, STAR_LABELS } from '@/constants/drivers';
 import { getCarLabel } from '@/helpers/drivers';
 import { cn } from '@/helpers/utils';
 
 const RatingPanel = ({ stars, onChange }) => (
-    <div className='flex flex-col items-center gap-2 rounded-2xl bg-muted/50 py-4'>
-        <StarRating value={stars} onChange={onChange} />
+    <div className='flex flex-col items-center gap-2 rounded-2xl bg-muted/50 py-3'>
+        <StarRating value={stars} onChange={onChange} starClassName='size-9' className='gap-1.5' />
         <p className={cn('h-5 text-sm font-medium text-muted-foreground', { 'text-primary': stars > 0 })}>
             {stars > 0 ? `${stars.toFixed(1)} · ${STAR_LABELS[Math.ceil(stars) - 1]}` : 'Selecciona calificación'}
         </p>
     </div>
 );
 
-const QUICK_COUNT = 4;
+const pickRandom = (items, count) => [...items].sort(() => Math.random() - 0.5).slice(0, count);
 
-const shuffleReviews = () => [...QUICK_REVIEWS].sort(() => Math.random() - 0.5).slice(0, QUICK_COUNT);
+const shuffleReviews = () => [...pickRandom(QUICK_FEATURED, 1), ...pickRandom(QUICK_EXTRAS, 2)];
 
 const QuickReviews = ({ reviews, onPick }) => (
-    <div className='flex flex-wrap gap-2'>
+    <div className='flex flex-col gap-2'>
         {reviews.map(review => (
             <button
                 key={review.text}
                 type='button'
                 onMouseDown={event => event.preventDefault()}
                 onClick={() => onPick(review)}
-                className='flex min-h-9 items-center gap-1 rounded-full border border-border bg-card px-3 py-1.5 text-left text-sm transition-colors active:bg-muted [&>svg]:size-3.5 [&>svg]:shrink-0 [&>svg]:fill-amber-400 [&>svg]:text-amber-400'
+                className='flex h-10 w-full items-center gap-1.5 rounded-xl border border-border bg-card px-3 text-left text-sm transition-colors active:bg-muted [&>svg]:size-3.5 [&>svg]:shrink-0 [&>svg]:fill-amber-400 [&>svg]:text-amber-400'
             >
-                {review.stars}
-                <Star />
-                {review.text}
+                <span className='flex shrink-0 items-center gap-0.5 font-semibold'>
+                    {review.stars}
+                    <Star />
+                </span>
+                <span className='truncate'>{review.text}</span>
             </button>
         ))}
     </div>
@@ -108,7 +110,7 @@ export const RateDrawer = ({ driverId, summary: currentSummary, onClose }) => {
                         )}
                     </div>
                 </DrawerHeader>
-                <div className='flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-4 pb-4'>
+                <div className='flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-4 pb-4 [&>*]:shrink-0'>
                     <RatingPanel stars={stars} onChange={setStars} />
                     {isEditing ? (
                         <Textarea

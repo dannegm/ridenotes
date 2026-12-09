@@ -17,7 +17,7 @@ const StarShape = ({ fill, className }) => (
     </span>
 );
 
-export const StarRating = ({ value, onChange, className }) => {
+export const StarRating = ({ value, onChange, className, starClassName = 'size-11' }) => {
     const setFromPointer = event => {
         const rect = event.currentTarget.getBoundingClientRect();
         const ratio = (event.clientX - rect.left) / rect.width;
@@ -56,7 +56,7 @@ export const StarRating = ({ value, onChange, className }) => {
             className={cn('flex w-fit cursor-pointer touch-none gap-2 rounded-xl outline-none select-none focus-visible:ring-3 focus-visible:ring-ring/50', className)}
         >
             {STARS.map(star => (
-                <StarShape key={star} fill={getFill(value, star)} className='size-11' />
+                <StarShape key={star} fill={getFill(value, star)} className={starClassName} />
             ))}
         </div>
     );
