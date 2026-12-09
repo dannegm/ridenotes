@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { LoaderCircle, Send, Shuffle, SquarePen, Star } from 'lucide-react';
+import { LoaderCircle, Send, Dices, SquarePen, Star } from 'lucide-react';
 import { toast } from 'sonner';
 import { DriverAvatar } from '@/components/drivers/driver-avatar';
 import { Button } from '@/ui/button';
@@ -21,34 +21,25 @@ const RatingPanel = ({ stars, onChange }) => (
     </div>
 );
 
-const shuffleReviews = () => [...QUICK_REVIEWS].sort(() => Math.random() - 0.5);
+const QUICK_COUNT = 4;
 
-const QuickReviews = ({ reviews, onPick, onShuffle }) => (
-    <div className='flex items-start gap-2'>
-        <div className='flex max-h-[4.75rem] min-w-0 flex-1 flex-wrap gap-2 overflow-hidden'>
-            {reviews.map(review => (
-                <button
-                    key={review.text}
-                    type='button'
-                    onMouseDown={event => event.preventDefault()}
-                    onClick={() => onPick(review)}
-                    className='flex h-9 items-center gap-1 rounded-full border border-border bg-card px-3 text-sm whitespace-nowrap transition-colors active:bg-muted [&>svg]:size-3.5 [&>svg]:fill-amber-400 [&>svg]:text-amber-400'
-                >
-                    {review.stars}
-                    <Star />
-                    {review.text}
-                </button>
-            ))}
-        </div>
-        <button
-            type='button'
-            aria-label='Otras sugerencias'
-            onMouseDown={event => event.preventDefault()}
-            onClick={onShuffle}
-            className='flex-center size-9 shrink-0 rounded-full bg-primary/10 text-primary transition-transform active:scale-90 [&>svg]:size-4'
-        >
-            <Shuffle />
-        </button>
+const shuffleReviews = () => [...QUICK_REVIEWS].sort(() => Math.random() - 0.5).slice(0, QUICK_COUNT);
+
+const QuickReviews = ({ reviews, onPick }) => (
+    <div className='flex flex-wrap gap-2'>
+        {reviews.map(review => (
+            <button
+                key={review.text}
+                type='button'
+                onMouseDown={event => event.preventDefault()}
+                onClick={() => onPick(review)}
+                className='flex min-h-9 items-center gap-1 rounded-full border border-border bg-card px-3 py-1.5 text-left text-sm transition-colors active:bg-muted [&>svg]:size-3.5 [&>svg]:shrink-0 [&>svg]:fill-amber-400 [&>svg]:text-amber-400'
+            >
+                {review.stars}
+                <Star />
+                {review.text}
+            </button>
+        ))}
     </div>
 );
 
@@ -65,15 +56,7 @@ export const RateDrawer = ({ driverId, summary: currentSummary, onClose }) => {
     const [comment, setComment] = useState('');
     const [isEditing, setIsEditing] = useState(false);
     const [reviews, setReviews] = useState(shuffleReviews);
-    const [focusTick, setFocusTick] = useState(0);
-    const $note = useRef(null);
-
-    useEffect(() => {
-        const node = $note.current;
-        if (!focusTick || !node) return;
-        node.focus();
-        node.setSelectionRange(node.value.length, node.value.length);
-    }, [focusTick]);
+    const [shouldFocus, setShouldFocus] = useState(false);
 
     const { mutate, isPending } = useMutation(
         evaluateMutation({
@@ -102,7 +85,7 @@ export const RateDrawer = ({ driverId, summary: currentSummary, onClose }) => {
         setStars(review.stars);
         setComment(review.text);
         setIsEditing(true);
-        setFocusTick(tick => tick + 1);
+        setShouldFocus(false);
         setReviews(shuffleReviews());
     };
 
@@ -110,7 +93,7 @@ export const RateDrawer = ({ driverId, summary: currentSummary, onClose }) => {
 
     return (
         <Drawer open={!!driverId} onOpenChange={handleOpenChange} onOpenChangeComplete={handleOpenChangeComplete}>
-            <DrawerContent initialFocus={false} overlayClassName='bg-black/50'>
+            <DrawerContent initialFocus={false} overlayClassName='bg-black/50' className='h-[75dvh]'>
                 <DrawerHeader className='items-center gap-3 px-6 pt-1 pb-4 text-center'>
                     {summary && <DriverAvatar driver={summary} className='size-16 text-lg ring-4 ring-primary/10' />}
                     <div className='flex max-w-full min-w-0 flex-col gap-0.5'>
@@ -125,12 +108,11 @@ export const RateDrawer = ({ driverId, summary: currentSummary, onClose }) => {
                         )}
                     </div>
                 </DrawerHeader>
-                <div className='flex min-h-0 flex-col gap-3 overflow-y-auto px-4 pb-4'>
+                <div className='flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-4 pb-4'>
                     <RatingPanel stars={stars} onChange={setStars} />
                     {isEditing ? (
                         <Textarea
-                            ref={$note}
-                            autoFocus
+                            autoFocus={shouldFocus}
                             value={comment}
                             onChange={event => setComment(event.target.value)}
                             onBlur={() => !comment.trim() && setIsEditing(false)}
@@ -142,7 +124,10 @@ export const RateDrawer = ({ driverId, summary: currentSummary, onClose }) => {
                     ) : (
                         <button
                             type='button'
-                            onClick={() => setIsEditing(true)}
+                            onClick={() => {
+                                setShouldFocus(true);
+                                setIsEditing(true);
+                            }}
                             className='flex h-12 w-full items-center gap-2 rounded-2xl bg-muted/30 px-4 text-left text-base text-muted-foreground transition-colors active:bg-muted [&>svg]:size-5 [&>svg]:shrink-0'
                         >
                             <SquarePen />
@@ -151,15 +136,21 @@ export const RateDrawer = ({ driverId, summary: currentSummary, onClose }) => {
                             </span>
                         </button>
                     )}
-                    <QuickReviews
-                        reviews={reviews}
-                        onPick={handlePick}
-                        onShuffle={() => setReviews(shuffleReviews())}
-                    />
+                    <QuickReviews reviews={reviews} onPick={handlePick} />
                 </div>
-                <DrawerFooter className='px-4 pt-0 pb-[calc(1rem+var(--safe-bottom))]'>
+                <DrawerFooter className='flex-row gap-2 px-4 pt-0 pb-[calc(1rem+var(--safe-bottom))]'>
                     <Button
-                        className='h-12 gap-2 rounded-2xl text-base [&_svg]:size-5'
+                        type='button'
+                        variant='outline'
+                        aria-label='Otras sugerencias'
+                        className='size-12 shrink-0 rounded-2xl [&_svg]:size-5'
+                        onMouseDown={event => event.preventDefault()}
+                        onClick={() => setReviews(shuffleReviews())}
+                    >
+                        <Dices />
+                    </Button>
+                    <Button
+                        className='h-12 flex-1 gap-2 rounded-2xl text-base [&_svg]:size-5'
                         disabled={stars === 0 || isPending}
                         onClick={() => mutate({ id, stars: Math.max(1, Math.floor(stars)), comment: comment.trim() })}
                     >

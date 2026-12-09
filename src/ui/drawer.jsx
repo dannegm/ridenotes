@@ -25,6 +25,8 @@ const usePinPageScroll = open => {
         if (!open) return undefined;
         const y = window.scrollY;
         const pin = () => {
+            const active = document.activeElement;
+            if (active?.matches('input, textarea, [contenteditable]')) return;
             if (window.scrollY !== y) window.scrollTo(0, y);
         };
         window.addEventListener('scroll', pin);
@@ -172,6 +174,28 @@ const attachTouchDismiss = (popup, close) => {
     };
 };
 
+// The on-screen keyboard shrinks only the visual viewport (iOS never resizes the layout
+// viewport), so a bottom sheet would sit behind it. Lift the sheet by the keyboard's height and
+// cap its height to what is actually visible.
+const attachKeyboardInset = popup => {
+    const viewport = window.visualViewport;
+    if (!viewport) return undefined;
+
+    const update = () => {
+        const inset = Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop);
+        popup.style.setProperty('--drawer-kb', `${inset}px`);
+        popup.style.maxHeight = inset > 0 ? `${viewport.height}px` : '';
+    };
+
+    update();
+    viewport.addEventListener('resize', update);
+    viewport.addEventListener('scroll', update);
+    return () => {
+        viewport.removeEventListener('resize', update);
+        viewport.removeEventListener('scroll', update);
+    };
+};
+
 const useTouchDismiss = (close, enabled) => {
     const $popup = React.useRef(null);
     const $close = React.useRef(close);
@@ -183,7 +207,9 @@ const useTouchDismiss = (close, enabled) => {
             $cleanup.current?.();
             $cleanup.current = null;
             $popup.current = node;
-            if (node && enabled) $cleanup.current = attachTouchDismiss(node, () => $close.current());
+            if (!node) return;
+            const cleanups = [attachKeyboardInset(node), enabled && attachTouchDismiss(node, () => $close.current())];
+            $cleanup.current = () => cleanups.forEach(cleanup => cleanup?.());
         },
         [enabled],
     );
@@ -306,7 +332,7 @@ function DrawerContent({ className, overlayClassName, children, disableContentDr
                 data-slot='drawer-content'
                 style={{ '--drawer-drag-y': '0px' }}
                 className={cn(
-                    'fixed inset-x-0 bottom-0 z-50 mx-auto flex h-auto w-full max-w-lg max-h-[85dvh] min-h-0 flex-col overflow-hidden rounded-t-xl border-t bg-popover text-sm text-popover-foreground outline-none translate-y-(--drawer-drag-y) data-open:animate-in data-open:fade-in-0 data-open:slide-in-from-bottom data-closed:animate-out data-closed:fade-out-0 data-closed:slide-out-to-bottom',
+                    'fixed inset-x-0 bottom-(--drawer-kb,0px) z-50 mx-auto flex h-auto w-full max-w-lg max-h-[85dvh] min-h-0 flex-col overflow-hidden rounded-t-xl border-t bg-popover text-sm text-popover-foreground outline-none translate-y-(--drawer-drag-y) data-open:animate-in data-open:fade-in-0 data-open:slide-in-from-bottom data-closed:animate-out data-closed:fade-out-0 data-closed:slide-out-to-bottom',
                     className,
                 )}
                 {...(disableContentDrag ? null : contentDragHandlers)}
