@@ -7,6 +7,7 @@ import { PullIndicator } from '@/components/drivers/pull-indicator';
 import { StatsSummary } from '@/components/drivers/stats-summary';
 import { RateDrawer } from '@/components/drivers/rate-drawer';
 import { usePullToRefresh } from '@/hooks/use-pull-to-refresh';
+import { useSilentRefresh } from '@/hooks/use-silent-refresh';
 import { cacheDrivers, driversQuery } from '@/queries/drivers';
 
 export const HomePage = () => {
@@ -15,6 +16,7 @@ export const HomePage = () => {
         { history: 'push' },
     );
     const query = useInfiniteQuery(driversQuery());
+    const refresh = useSilentRefresh();
     const { pull, isRefreshing } = usePullToRefresh(query.refetch, !driver && !rate);
 
     useEffect(() => {
@@ -42,13 +44,19 @@ export const HomePage = () => {
             <DriverDrawer
                 driverId={driver}
                 summary={findDriver(driver)}
-                onClose={() => setParams({ driver: null })}
+                onClose={() => {
+                    setParams({ driver: null });
+                    refresh();
+                }}
                 onRate={id => setParams({ rate: id })}
             />
             <RateDrawer
                 driverId={rate}
                 summary={findDriver(rate)}
-                onClose={() => setParams({ rate: null })}
+                onClose={() => {
+                    setParams({ rate: null });
+                    refresh();
+                }}
             />
         </div>
     );

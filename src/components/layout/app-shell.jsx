@@ -1,5 +1,6 @@
 import { Link, Outlet } from '@tanstack/react-router';
-import { useIsFetching, useQueryClient } from '@tanstack/react-query';
+import { useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
 import { Car, RefreshCw, Settings } from 'lucide-react';
 import { AppUpdateBubble } from '@/components/app/app-update-bubble';
 import { Button } from '@/ui/button';
@@ -8,7 +9,16 @@ import { cn } from '@/helpers/utils';
 
 const Header = () => {
     const queryClient = useQueryClient();
-    const isFetching = useIsFetching({ queryKey: ['drivers'] }) > 0;
+    const [isFetching, setIsFetching] = useState(false);
+
+    const handleRefresh = async () => {
+        setIsFetching(true);
+        try {
+            await queryClient.invalidateQueries({ queryKey: ['drivers'] });
+        } finally {
+            setIsFetching(false);
+        }
+    };
 
     return (
         <header className='pt-safe sticky top-0 z-20 bg-background shadow-[0_1px_0_0_var(--border)]'>
@@ -35,7 +45,7 @@ const Header = () => {
                         aria-label='Actualizar lista'
                         disabled={isFetching}
                         className='size-11 rounded-full [&>svg]:size-5'
-                        onClick={() => queryClient.invalidateQueries({ queryKey: ['drivers'] })}
+                        onClick={handleRefresh}
                     >
                         <RefreshCw className={cn({ 'animate-spin': isFetching })} />
                     </Button>
