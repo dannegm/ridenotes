@@ -185,12 +185,16 @@ const attachKeyboardInset = popup => {
         const inset = Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop);
         popup.style.setProperty('--drawer-kb', `${inset}px`);
         popup.style.maxHeight = inset > 0 ? `${viewport.height}px` : '';
+        popup.toggleAttribute('data-full', popup.offsetHeight >= viewport.height - 1);
     };
 
     update();
+    const observer = new ResizeObserver(update);
+    observer.observe(popup);
     viewport.addEventListener('resize', update);
     viewport.addEventListener('scroll', update);
     return () => {
+        observer.disconnect();
         viewport.removeEventListener('resize', update);
         viewport.removeEventListener('scroll', update);
     };
@@ -332,7 +336,7 @@ function DrawerContent({ className, overlayClassName, children, disableContentDr
                 data-slot='drawer-content'
                 style={{ '--drawer-drag-y': '0px' }}
                 className={cn(
-                    'fixed inset-x-0 bottom-(--drawer-kb,0px) z-50 mx-auto flex h-auto w-full max-w-lg max-h-[85dvh] min-h-0 flex-col overflow-hidden rounded-t-xl border-t bg-popover text-sm text-popover-foreground outline-none translate-y-(--drawer-drag-y) data-open:animate-in data-open:fade-in-0 data-open:slide-in-from-bottom data-closed:animate-out data-closed:fade-out-0 data-closed:slide-out-to-bottom',
+                    'fixed inset-x-0 bottom-(--drawer-kb,0px) z-50 mx-auto flex h-auto w-full max-w-lg max-h-[85dvh] min-h-0 flex-col overflow-hidden rounded-t-xl data-full:rounded-t-none data-full:pt-safe border-t bg-popover text-sm text-popover-foreground outline-none translate-y-(--drawer-drag-y) data-open:animate-in data-open:fade-in-0 data-open:slide-in-from-bottom data-closed:animate-out data-closed:fade-out-0 data-closed:slide-out-to-bottom',
                     className,
                 )}
                 {...(disableContentDrag ? null : contentDragHandlers)}

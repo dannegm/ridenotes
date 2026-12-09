@@ -34,9 +34,17 @@ const RatingPanel = ({ stars, onChange }) => (
     </div>
 );
 
+const QUICK_COUNT = 3;
+
 const pickRandom = (items, count) => [...items].sort(() => Math.random() - 0.5).slice(0, count);
 
-const shuffleReviews = () => [...pickRandom(QUICK_FEATURED, 1), ...pickRandom(QUICK_EXTRAS, 2)];
+const shuffleReviews = stars => {
+    const level = stars > 0 ? Math.ceil(stars) : 0;
+    const fit = pool => (level ? pool.filter(review => review.stars === level) : pool);
+    const chosen = [...pickRandom(fit(QUICK_FEATURED), 1), ...pickRandom(fit(QUICK_EXTRAS), 2)];
+    const rest = [...QUICK_FEATURED, ...QUICK_EXTRAS].filter(review => !chosen.includes(review));
+    return [...chosen, ...pickRandom(rest, QUICK_COUNT - chosen.length)];
+};
 
 const QuickReviews = ({ reviews, onPick }) => (
     <div className='flex flex-col items-start gap-2'>
@@ -68,7 +76,7 @@ export const RateDrawer = ({ driverId, summary: currentSummary, onClose }) => {
     const [stars, setStars] = useState(0);
     const [comment, setComment] = useState('');
     const [isEditing, setIsEditing] = useState(false);
-    const [reviews, setReviews] = useState(shuffleReviews);
+    const [reviews, setReviews] = useState(() => shuffleReviews(0));
     const [shouldFocus, setShouldFocus] = useState(false);
 
     const { mutate, isPending } = useMutation(
@@ -91,7 +99,12 @@ export const RateDrawer = ({ driverId, summary: currentSummary, onClose }) => {
         setStars(0);
         setComment('');
         setIsEditing(false);
-        setReviews(shuffleReviews());
+        setReviews(shuffleReviews(0));
+    };
+
+    const handleStars = value => {
+        setStars(value);
+        if (Math.ceil(value) !== Math.ceil(stars)) setReviews(shuffleReviews(value));
     };
 
     const handlePick = review => {
@@ -99,7 +112,7 @@ export const RateDrawer = ({ driverId, summary: currentSummary, onClose }) => {
         setComment(review.text);
         setIsEditing(true);
         setShouldFocus(false);
-        setReviews(shuffleReviews());
+        setReviews(shuffleReviews(review.stars));
     };
 
     const car = summary && getCarLabel(summary);
@@ -138,7 +151,7 @@ export const RateDrawer = ({ driverId, summary: currentSummary, onClose }) => {
                         </div>
                     </DrawerHeader>
                     <div className='flex flex-col gap-3 px-4 pb-4'>
-                        <RatingPanel stars={stars} onChange={setStars} />
+                        <RatingPanel stars={stars} onChange={handleStars} />
                         {isEditing ? (
                             <Textarea
                                 autoFocus={shouldFocus}
@@ -174,7 +187,7 @@ export const RateDrawer = ({ driverId, summary: currentSummary, onClose }) => {
                             aria-label='Otras sugerencias'
                             className='size-12 shrink-0 rounded-2xl [&_svg]:size-5'
                             onMouseDown={event => event.preventDefault()}
-                            onClick={() => setReviews(shuffleReviews())}
+                            onClick={() => setReviews(shuffleReviews(stars))}
                         >
                             <Dices />
                         </Button>
