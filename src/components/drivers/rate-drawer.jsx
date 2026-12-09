@@ -4,7 +4,14 @@ import { LoaderCircle, Send, Dices, SquarePen, Star } from 'lucide-react';
 import { toast } from 'sonner';
 import { DriverAvatar } from '@/components/drivers/driver-avatar';
 import { Button } from '@/ui/button';
-import { Drawer, DrawerContent, DrawerDescription, DrawerFooter, DrawerHeader, DrawerTitle } from '@/ui/drawer';
+import {
+    Drawer,
+    DrawerContent,
+    DrawerDescription,
+    DrawerFooter,
+    DrawerHeader,
+    DrawerTitle,
+} from '@/ui/drawer';
 import { StarRating } from '@/ui/star-rating';
 import { Textarea } from '@/ui/textarea';
 import { evaluateMutation } from '@/queries/drivers';
@@ -15,8 +22,14 @@ import { cn } from '@/helpers/utils';
 const RatingPanel = ({ stars, onChange }) => (
     <div className='flex flex-col items-center gap-2 rounded-2xl bg-muted/50 py-3'>
         <StarRating value={stars} onChange={onChange} starClassName='size-9' className='gap-1.5' />
-        <p className={cn('h-5 text-sm font-medium text-muted-foreground', { 'text-primary': stars > 0 })}>
-            {stars > 0 ? `${stars.toFixed(1)} · ${STAR_LABELS[Math.ceil(stars) - 1]}` : 'Selecciona calificación'}
+        <p
+            className={cn('h-5 text-sm font-medium text-muted-foreground', {
+                'text-primary': stars > 0,
+            })}
+        >
+            {stars > 0
+                ? `${stars.toFixed(1)} · ${STAR_LABELS[Math.ceil(stars) - 1]}`
+                : 'Selecciona calificación'}
         </p>
     </div>
 );
@@ -26,20 +39,18 @@ const pickRandom = (items, count) => [...items].sort(() => Math.random() - 0.5).
 const shuffleReviews = () => [...pickRandom(QUICK_FEATURED, 1), ...pickRandom(QUICK_EXTRAS, 2)];
 
 const QuickReviews = ({ reviews, onPick }) => (
-    <div className='flex flex-col gap-2'>
+    <div className='flex flex-col items-start gap-2'>
         {reviews.map(review => (
             <button
                 key={review.text}
                 type='button'
                 onMouseDown={event => event.preventDefault()}
                 onClick={() => onPick(review)}
-                className='flex h-10 w-full items-center gap-1.5 rounded-xl border border-border bg-card px-3 text-left text-sm transition-colors active:bg-muted [&>svg]:size-3.5 [&>svg]:shrink-0 [&>svg]:fill-amber-400 [&>svg]:text-amber-400'
+                className='flex min-h-9 items-center gap-1 rounded-full border border-border bg-card px-3 py-1.5 text-left text-sm transition-colors active:bg-muted [&>svg]:size-3.5 [&>svg]:shrink-0 [&>svg]:fill-amber-400 [&>svg]:text-amber-400'
             >
-                <span className='flex shrink-0 items-center gap-0.5 font-semibold'>
-                    {review.stars}
-                    <Star />
-                </span>
-                <span className='truncate'>{review.text}</span>
+                {review.stars}
+                <Star />
+                {review.text}
             </button>
         ))}
     </div>
@@ -94,72 +105,95 @@ export const RateDrawer = ({ driverId, summary: currentSummary, onClose }) => {
     const car = summary && getCarLabel(summary);
 
     return (
-        <Drawer open={!!driverId} onOpenChange={handleOpenChange} onOpenChangeComplete={handleOpenChangeComplete}>
-            <DrawerContent initialFocus={false} overlayClassName='bg-black/50' className='h-[75dvh]'>
-                <DrawerHeader className='items-center gap-3 px-6 pt-1 pb-4 text-center'>
-                    {summary && <DriverAvatar driver={summary} className='size-16 text-lg ring-4 ring-primary/10' />}
-                    <div className='flex max-w-full min-w-0 flex-col gap-0.5'>
-                        <DrawerTitle className='truncate text-lg font-semibold'>
-                            {summary ? summary.name : 'Conductor'}
-                        </DrawerTitle>
+        <Drawer
+            open={!!driverId}
+            onOpenChange={handleOpenChange}
+            onOpenChangeComplete={handleOpenChangeComplete}
+        >
+            <DrawerContent
+                initialFocus={false}
+                overlayClassName='bg-black/50'
+                className='h-[75dvh]'
+            >
+                <div className='flex min-h-0 flex-1 flex-col overflow-y-auto [&>*]:shrink-0'>
+                    <DrawerHeader className='items-center gap-3 px-6 pt-1 pb-4 text-center'>
                         {summary && (
-                            <DrawerDescription className='truncate'>
-                                <span className='font-medium text-foreground/80'>{summary.plates}</span>
-                                {car && ` · ${car}`}
-                            </DrawerDescription>
+                            <DriverAvatar
+                                driver={summary}
+                                className='size-16 text-lg ring-4 ring-primary/10'
+                            />
                         )}
+                        <div className='flex max-w-full min-w-0 flex-col gap-0.5'>
+                            <DrawerTitle className='truncate text-lg font-semibold'>
+                                {summary ? summary.name : 'Conductor'}
+                            </DrawerTitle>
+                            {summary && (
+                                <DrawerDescription className='truncate'>
+                                    <span className='font-medium text-foreground/80'>
+                                        {summary.plates}
+                                    </span>
+                                    {car && ` · ${car}`}
+                                </DrawerDescription>
+                            )}
+                        </div>
+                    </DrawerHeader>
+                    <div className='flex flex-col gap-3 px-4 pb-4'>
+                        <RatingPanel stars={stars} onChange={setStars} />
+                        {isEditing ? (
+                            <Textarea
+                                autoFocus={shouldFocus}
+                                value={comment}
+                                onChange={event => setComment(event.target.value)}
+                                onBlur={() => !comment.trim() && setIsEditing(false)}
+                                maxLength={MAX_COMMENT_LENGTH}
+                                placeholder='Nota'
+                                aria-label='Nota'
+                                className='min-h-24 resize-none rounded-2xl bg-muted/30 p-4'
+                            />
+                        ) : (
+                            <button
+                                type='button'
+                                onClick={() => {
+                                    setShouldFocus(true);
+                                    setIsEditing(true);
+                                }}
+                                className='flex h-12 w-full items-center gap-2 rounded-2xl bg-muted/30 px-4 text-left text-base text-muted-foreground transition-colors active:bg-muted [&>svg]:size-5 [&>svg]:shrink-0'
+                            >
+                                <SquarePen />
+                                <span className={cn('truncate', { 'text-foreground': comment })}>
+                                    {comment || 'Agregar nota'}
+                                </span>
+                            </button>
+                        )}
+                        <QuickReviews reviews={reviews} onPick={handlePick} />
                     </div>
-                </DrawerHeader>
-                <div className='flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-4 pb-4 [&>*]:shrink-0'>
-                    <RatingPanel stars={stars} onChange={setStars} />
-                    {isEditing ? (
-                        <Textarea
-                            autoFocus={shouldFocus}
-                            value={comment}
-                            onChange={event => setComment(event.target.value)}
-                            onBlur={() => !comment.trim() && setIsEditing(false)}
-                            maxLength={MAX_COMMENT_LENGTH}
-                            placeholder='Nota'
-                            aria-label='Nota'
-                            className='min-h-24 resize-none rounded-2xl bg-muted/30 p-4'
-                        />
-                    ) : (
-                        <button
+                    <DrawerFooter className='flex-row gap-2 px-4 pt-0 pb-[calc(1rem+var(--safe-bottom))]'>
+                        <Button
                             type='button'
-                            onClick={() => {
-                                setShouldFocus(true);
-                                setIsEditing(true);
-                            }}
-                            className='flex h-12 w-full items-center gap-2 rounded-2xl bg-muted/30 px-4 text-left text-base text-muted-foreground transition-colors active:bg-muted [&>svg]:size-5 [&>svg]:shrink-0'
+                            variant='outline'
+                            aria-label='Otras sugerencias'
+                            className='size-12 shrink-0 rounded-2xl [&_svg]:size-5'
+                            onMouseDown={event => event.preventDefault()}
+                            onClick={() => setReviews(shuffleReviews())}
                         >
-                            <SquarePen />
-                            <span className={cn('truncate', { 'text-foreground': comment })}>
-                                {comment || 'Agregar nota'}
-                            </span>
-                        </button>
-                    )}
-                    <QuickReviews reviews={reviews} onPick={handlePick} />
+                            <Dices />
+                        </Button>
+                        <Button
+                            className='h-12 flex-1 gap-2 rounded-2xl text-base [&_svg]:size-5'
+                            disabled={stars === 0 || isPending}
+                            onClick={() =>
+                                mutate({
+                                    id,
+                                    stars: Math.max(1, Math.floor(stars)),
+                                    comment: comment.trim(),
+                                })
+                            }
+                        >
+                            {isPending ? <LoaderCircle className='animate-spin' /> : <Send />}
+                            Calificar
+                        </Button>
+                    </DrawerFooter>
                 </div>
-                <DrawerFooter className='flex-row gap-2 px-4 pt-0 pb-[calc(1rem+var(--safe-bottom))]'>
-                    <Button
-                        type='button'
-                        variant='outline'
-                        aria-label='Otras sugerencias'
-                        className='size-12 shrink-0 rounded-2xl [&_svg]:size-5'
-                        onMouseDown={event => event.preventDefault()}
-                        onClick={() => setReviews(shuffleReviews())}
-                    >
-                        <Dices />
-                    </Button>
-                    <Button
-                        className='h-12 flex-1 gap-2 rounded-2xl text-base [&_svg]:size-5'
-                        disabled={stars === 0 || isPending}
-                        onClick={() => mutate({ id, stars: Math.max(1, Math.floor(stars)), comment: comment.trim() })}
-                    >
-                        {isPending ? <LoaderCircle className='animate-spin' /> : <Send />}
-                        Calificar
-                    </Button>
-                </DrawerFooter>
             </DrawerContent>
         </Drawer>
     );
