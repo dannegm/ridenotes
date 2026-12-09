@@ -128,7 +128,7 @@ export const RateDrawer = ({ driverId, summary: currentSummary, onClose }) => {
                 overlayClassName='bg-black/50'
                 className='h-[75dvh]'
             >
-                <div className='flex min-h-0 flex-1 flex-col overflow-y-auto [&>*]:shrink-0'>
+                <div className='flex min-h-0 flex-1 flex-col overflow-y-auto *:shrink-0'>
                     <DrawerHeader className='items-center gap-3 px-6 pt-1 pb-4 text-center'>
                         {summary && (
                             <DriverAvatar
