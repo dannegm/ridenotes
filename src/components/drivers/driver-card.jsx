@@ -17,7 +17,13 @@ const SeenLine = ({ driver }) => (
     </span>
 );
 
-const Comment = ({ text }) => <span className='truncate text-xs text-muted-foreground italic'>“{text}”</span>;
+const Comment = ({ text }) => (
+    <span className='flex min-w-0 items-center text-xs text-muted-foreground italic'>
+        <span className='shrink-0'>“</span>
+        <span className='truncate'>{text}</span>
+        <span className='shrink-0 pr-1'>”</span>
+    </span>
+);
 
 export const DriverCard = ({ driver, onOpen, onRate }) => {
     const car = getCarLabel(driver);
