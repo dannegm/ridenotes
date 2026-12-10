@@ -1,0 +1,4 @@
+# ridenotes: React + Vite 8, pnpm, Vercel
+# Line 1: root + path, branch (Jira key if any), last-command error, tool versions, duration
+[root][sub-path][_][git-branch] [exit] [node-version] [npm-manager] [vite-version] [vercel] [duration]
+[prompt]
